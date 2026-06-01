@@ -1,0 +1,3098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOLTAIC QIX: TOURNAMENT PROTOCOL</title>
+    <!-- Modern sci-fi Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #04040a;
+            --panel-bg: rgba(8, 8, 20, 0.85);
+            --cyan-glow: #00ffff;
+            --pink-glow: #ff007f;
+            --orange-glow: #ffaa00;
+            --purple-glow: #bd00ff;
+            --border-color: rgba(0, 255, 255, 0.2);
+            --font-main: 'Rajdhani', sans-serif;
+            --font-tech: 'Orbitron', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% 50%, #0d0d26 0%, #04040a 100%),
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 100%, 100% 4px, 6px 100%;
+            color: #fff;
+            font-family: var(--font-main);
+            font-size: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Ambient scanline animation */
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%);
+            background-size: 100% 4px;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        #main-container {
+            display: flex;
+            align-items: stretch;
+            gap: 20px;
+            background: rgba(4, 4, 12, 0.6);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            box-shadow: 0 0 40px rgba(0, 0, 20, 0.8), inset 0 0 20px rgba(0, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+
+        .side-panel {
+            width: 285px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 22px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .side-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyan-glow), var(--purple-glow));
+            border-radius: 8px 8px 0 0;
+        }
+
+        .panel-title {
+            font-family: var(--font-tech);
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--cyan-glow);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.15);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+        }
+
+        .stat-entry {
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6888cc;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-family: var(--font-tech);
+            font-size: 34px;
+            font-weight: 700;
+            margin-top: 4px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        /* SVG Circular Claims Progress Bar (Enlarged) */
+        .progress-circle-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 10px auto 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .progress-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 8;
+        }
+
+        .progress-bar {
+            fill: none;
+            stroke: var(--cyan-glow);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 251.2;
+            transition: stroke-dashoffset 0.3s ease;
+            filter: drop-shadow(0 0 6px var(--cyan-glow));
+        }
+
+        .progress-text-overlay {
+            position: absolute;
+            font-family: var(--font-tech);
+            font-size: 24px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .progress-subtext {
+            font-size: 11px;
+            color: #4567a8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        #score-val { color: #55ff55; text-shadow: 0 0 8px rgba(85,255,85,0.3); }
+        #lives-val { color: var(--pink-glow); text-shadow: 0 0 8px rgba(255,0,127,0.3); }
+
+        .system-subsystems {
+            border-top: 1px solid rgba(0, 255, 255, 0.1);
+            padding-top: 15px;
+            margin-top: auto;
+        }
+
+        .subsystem-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .subsystem-label {
+            color: #8fa6d6;
+            font-weight: 500;
+        }
+
+        .subsystem-indicator {
+            font-family: var(--font-tech);
+            font-weight: 900;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        #shield-indicator { color: #55ff55; border-color: rgba(85,255,85,0.2); }
+        #freeze-indicator { color: var(--cyan-glow); border-color: rgba(0,255,255,0.2); }
+        #level-indicator { color: var(--orange-glow); border-color: rgba(255,170,0,0.2); }
+
+        #terminal-log {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 255, 0.08);
+            border-radius: 4px;
+            height: 115px;
+            font-family: monospace;
+            font-size: 12px;
+            padding: 8px;
+            overflow-y: hidden;
+            box-sizing: border-box;
+            margin-top: 15px;
+            color: #00ffaa;
+            text-shadow: 0 0 3px rgba(0,255,170,0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .log-entry {
+            display: flex;
+        }
+        .log-time { color: rgba(0, 255, 170, 0.5); margin-right: 5px; }
+
+        /* Leaderboard styling */
+        .leaderboard-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-family: var(--font-tech);
+            font-size: 16px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 8px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.2s ease;
+            font-size: 15px;
+        }
+
+        .leaderboard-item.highlight {
+            background: rgba(0, 255, 255, 0.07);
+            border-color: rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.1);
+        }
+
+        .rank {
+            color: var(--orange-glow);
+            font-weight: 900;
+            width: 25px;
+        }
+
+        .initials {
+            color: #fff;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .score-num {
+            color: #55ff55;
+            font-weight: 700;
+        }
+
+        .leaderboard-item.highlight .initials {
+            color: var(--cyan-glow);
+            text-shadow: 0 0 6px var(--cyan-glow);
+        }
+
+        /* Powerups Diagnostic Manifesto Guide */
+        .powerup-manifest {
+            border-top: 1px solid rgba(0, 255, 255, 0.1);
+            padding-top: 15px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .manifest-title {
+            font-family: var(--font-tech);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--orange-glow);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .manifest-entry {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.01);
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .manifest-icon {
+            font-size: 16px;
+            line-height: 1.2;
+            filter: drop-shadow(0 0 4px currentColor);
+        }
+
+        .manifest-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .manifest-name {
+            font-family: var(--font-tech);
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .manifest-desc {
+            font-size: 11px;
+            color: #8fa6d6;
+            line-height: 1.3;
+        }
+
+        #game-wrapper {
+            position: relative;
+            border-radius: 10px;
+            padding: 3px;
+            background: linear-gradient(135deg, var(--cyan-glow), var(--purple-glow));
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+            overflow: hidden;
+        }
+
+        canvas {
+            background-color: #020207;
+            display: block;
+            border-radius: 8px;
+        }
+
+        /* Buttons and Interactive Control Bar */
+        .controls-row {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-top: 1px solid rgba(0, 255, 255, 0.1);
+            padding-top: 15px;
+        }
+
+        .hud-btn {
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 4px;
+            color: #fff;
+            font-family: var(--font-tech);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .hud-btn:hover {
+            background: rgba(0, 255, 255, 0.15);
+            border-color: var(--cyan-glow);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .hud-btn:active {
+            transform: scale(0.97);
+        }
+
+        #panel-footer {
+            margin-top: 20px;
+            width: 1410px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            color: #7d96cc;
+            background: var(--panel-bg);
+            padding: 15px 30px;
+            border-radius: 8px;
+            box-sizing: border-box;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 0 15px rgba(0,255,255,0.02);
+            z-index: 10;
+        }
+
+        .key-cap {
+            background: rgba(26, 26, 53, 0.8);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            font-family: var(--font-tech);
+            font-size: 13px;
+            box-shadow: 0 0 6px rgba(0, 255, 255, 0.1);
+            margin: 0 2px;
+        }
+
+        /* Screen overlays for state transitions */
+        #audio-prompt {
+            position: absolute;
+            background: rgba(3, 3, 8, 0.96);
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            cursor: pointer;
+            transition: opacity 0.5s ease;
+        }
+
+        .prompt-box {
+            background: rgba(6, 6, 20, 0.85);
+            border: 2px solid var(--cyan-glow);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.25);
+            border-radius: 12px;
+            padding: 40px 60px;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            max-width: 600px;
+            position: relative;
+        }
+
+        .prompt-box::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            border: 1px solid var(--purple-glow);
+            border-radius: 12px;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .prompt-box h1 {
+            font-family: var(--font-tech);
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--cyan-glow);
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+            margin: 0 0 15px 0;
+            letter-spacing: 5px;
+        }
+
+        .prompt-box p {
+            font-size: 16px;
+            color: #8fa6d6;
+            margin: 0 0 30px 0;
+            line-height: 1.6;
+        }
+
+        .boot-btn {
+            font-family: var(--font-tech);
+            background: linear-gradient(90deg, #00d2ff, #bd00ff);
+            border: none;
+            padding: 15px 40px;
+            color: #fff;
+            font-weight: 900;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .boot-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 35px rgba(0, 255, 255, 0.6), 0 0 15px rgba(189, 0, 255, 0.5);
+        }
+
+        /* Custom High Score Modal */
+        #high-score-modal {
+            position: absolute;
+            background: rgba(3, 3, 8, 0.85);
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            backdrop-filter: blur(8px);
+        }
+
+        .score-modal-box {
+            background: rgba(8, 8, 22, 0.95);
+            border: 2px solid var(--pink-glow);
+            box-shadow: 0 0 35px rgba(255, 0, 127, 0.3);
+            border-radius: 10px;
+            padding: 30px 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalFadeIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .score-modal-box h2 {
+            font-family: var(--font-tech);
+            color: var(--pink-glow);
+            text-shadow: 0 0 15px rgba(255,0,127,0.5);
+            font-size: 24px;
+            margin: 0 0 10px 0;
+            letter-spacing: 3px;
+        }
+
+        .score-modal-box p {
+            color: #8fa6d6;
+            font-size: 15px;
+            margin: 0 0 20px 0;
+        }
+
+        .modal-score-display {
+            font-family: var(--font-tech);
+            font-size: 36px;
+            color: #55ff55;
+            text-shadow: 0 0 15px rgba(85,255,85,0.4);
+            font-weight: 900;
+            margin-bottom: 25px;
+        }
+
+        .initials-input-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .initial-char {
+            width: 50px;
+            height: 60px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.4);
+            font-family: var(--font-tech);
+            font-size: 32px;
+            color: #fff;
+            text-align: center;
+            line-height: 60px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .initial-char.active {
+            border-color: var(--cyan-glow);
+            box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
+            color: var(--cyan-glow);
+        }
+
+        .modal-btn {
+            font-family: var(--font-tech);
+            background: var(--pink-glow);
+            border: none;
+            padding: 12px 30px;
+            color: #fff;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.3);
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .modal-btn:hover {
+            background: #ff2299;
+            box-shadow: 0 0 25px rgba(255, 0, 127, 0.5);
+            transform: translateY(-1px);
+        }
+
+        /* Virtual keyboard in high score modal for convenience */
+        .virtual-keyboard {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin-top: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .key-btn {
+            font-family: var(--font-tech);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 6px 0;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .key-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: var(--cyan-glow);
+            color: var(--cyan-glow);
+        }
+
+        .key-btn.backspace {
+            grid-column: span 2;
+            background: rgba(255, 0, 127, 0.1);
+            border-color: rgba(255, 0, 127, 0.2);
+        }
+        .key-btn.backspace:hover {
+            background: rgba(255, 0, 127, 0.3);
+            border-color: var(--pink-glow);
+            color: #fff;
+        }
+
+        /* Warnings overlay */
+        .warning-overlay {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 0, 80, 0.9);
+            border: 2px solid #ff003c;
+            color: white;
+            font-family: var(--font-tech);
+            font-size: 14px;
+            font-weight: 900;
+            padding: 8px 25px;
+            border-radius: 4px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(255, 0, 60, 0.5);
+            display: none;
+            pointer-events: none;
+            z-index: 100;
+            animation: pulseWarning 1s infinite alternate;
+        }
+
+        @keyframes pulseWarning {
+            from { opacity: 0.7; transform: translateX(-50%) scale(0.95); }
+            to { opacity: 1; transform: translateX(-50%) scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Start / Interactive Audio Trigger Screen -->
+    <div id="audio-prompt" onclick="initAudioEngine()">
+        <div class="prompt-box">
+            <h1>VOLTAIC QIX</h1>
+            <p>
+                WARNING: High-voltage mainframe access requires local wave synthesis registers.<br>
+                Deploying interactive vector matrix grids...
+            </p>
+            <button class="boot-btn">BOOT MATRIX PROTOCOL</button>
+        </div>
+    </div>
+
+    <!-- Main Board -->
+    <div id="main-container">
+        
+        <!-- Left Stats Panel -->
+        <div class="side-panel">
+            <div class="panel-title">System Metrics</div>
+            
+            <div class="stat-entry" style="text-align: center;">
+                <div class="stat-label">Grid Claimed</div>
+                <div class="progress-circle-container">
+                    <svg class="progress-svg" viewBox="0 0 100 100">
+                        <circle class="progress-bg" cx="50" cy="50" r="40"></circle>
+                        <circle class="progress-bar" id="pct-circle" cx="50" cy="50" r="40"></circle>
+                    </svg>
+                    <div class="progress-text-overlay">
+                        <span id="pct-text">0.0%</span>
+                        <span class="progress-subtext">Trgt: 75%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-entry">
+                <div class="stat-label">Vector Score</div>
+                <div class="stat-value" id="score-val">000,000</div>
+            </div>
+
+            <div class="stat-entry">
+                <div class="stat-label">Energy Cores</div>
+                <div class="stat-value" id="lives-val" style="font-size:26px">3</div>
+            </div>
+
+            <!-- Subsystems indicator -->
+            <div class="system-subsystems">
+                <div class="subsystem-row">
+                    <span class="subsystem-label">Matrix Level</span>
+                    <span class="subsystem-indicator" id="level-indicator">STAGE 1</span>
+                </div>
+                <div class="subsystem-row">
+                    <span class="subsystem-label">Grid Reactor</span>
+                    <span class="subsystem-indicator" id="reactor-indicator">NOMINAL</span>
+                </div>
+                <div class="subsystem-row">
+                    <span class="subsystem-label">Shield core</span>
+                    <span class="subsystem-indicator" id="shield-indicator">OFFLINE</span>
+                </div>
+                <div class="subsystem-row" style="margin-top: 10px; margin-bottom: 5px; justify-content: center; border-top: 1px dashed rgba(0, 255, 255, 0.1); padding-top: 8px;">
+                    <span class="subsystem-label" style="font-size:11px; color:#6888cc; letter-spacing:1px;">TACTICAL SYSTEMS (HOTKEY)</span>
+                </div>
+                <div class="subsystem-row">
+                    <span class="subsystem-label" style="color: var(--cyan-glow);">Chrono Freeze</span>
+                    <span class="subsystem-indicator" id="freeze-indicator" style="cursor:pointer;" onclick="triggerManualFreeze()">READY (0)</span>
+                </div>
+                <div class="subsystem-row">
+                    <span class="subsystem-label" style="color: #bd00ff;">Nitro Drive</span>
+                    <span class="subsystem-indicator" id="nitro-indicator" style="cursor:pointer;" onclick="triggerManualNitro()">READY (0)</span>
+                </div>
+                <div class="subsystem-row">
+                    <span class="subsystem-label" style="color: #ffaa00;">EMP Shockwave</span>
+                    <span class="subsystem-indicator" id="emp-indicator" style="cursor:pointer;" onclick="triggerManualEMP()">READY (0)</span>
+                </div>
+            </div>
+
+            <!-- Log feed -->
+            <div id="terminal-log">
+                <div class="log-entry"><span class="log-time">[0.0]</span><span>SYSTEM BOOT PENDING...</span></div>
+            </div>
+        </div>
+
+        <!-- Center Stage Canvas -->
+        <div id="game-wrapper">
+            <div class="warning-overlay" id="fuse-warn">FUSE BURNING DETECTED</div>
+            <canvas id="canvas" width="800" height="600"></canvas>
+            
+            <!-- High Score Form Overlay Modal -->
+            <div id="high-score-modal">
+                <div class="score-modal-box">
+                    <h2>RECORD SECURED</h2>
+                    <p>Enter your program identity signature for the mainframe archives:</p>
+                    <div class="modal-score-display" id="modal-score-num">120,500</div>
+                    
+                    <div class="initials-input-container">
+                        <div class="initial-char active" id="char-0" onclick="focusChar(0)">A</div>
+                        <div class="initial-char" id="char-1" onclick="focusChar(1)">_</div>
+                        <div class="initial-char" id="char-2" onclick="focusChar(2)">_</div>
+                    </div>
+                    
+                    <button class="modal-btn" onclick="submitInitials()">COMMIT TO MAINFRAME</button>
+                    
+                    <div class="virtual-keyboard">
+                        <button class="key-btn" onclick="pressVirtualKey('A')">A</button>
+                        <button class="key-btn" onclick="pressVirtualKey('B')">B</button>
+                        <button class="key-btn" onclick="pressVirtualKey('C')">C</button>
+                        <button class="key-btn" onclick="pressVirtualKey('D')">D</button>
+                        <button class="key-btn" onclick="pressVirtualKey('E')">E</button>
+                        <button class="key-btn" onclick="pressVirtualKey('F')">F</button>
+                        <button class="key-btn" onclick="pressVirtualKey('G')">G</button>
+                        <button class="key-btn" onclick="pressVirtualKey('H')">H</button>
+                        <button class="key-btn" onclick="pressVirtualKey('I')">I</button>
+                        <button class="key-btn" onclick="pressVirtualKey('J')">J</button>
+                        <button class="key-btn" onclick="pressVirtualKey('K')">K</button>
+                        <button class="key-btn" onclick="pressVirtualKey('L')">L</button>
+                        <button class="key-btn" onclick="pressVirtualKey('M')">M</button>
+                        <button class="key-btn" onclick="pressVirtualKey('N')">N</button>
+                        <button class="key-btn" onclick="pressVirtualKey('O')">O</button>
+                        <button class="key-btn" onclick="pressVirtualKey('P')">P</button>
+                        <button class="key-btn" onclick="pressVirtualKey('Q')">Q</button>
+                        <button class="key-btn" onclick="pressVirtualKey('R')">R</button>
+                        <button class="key-btn" onclick="pressVirtualKey('S')">S</button>
+                        <button class="key-btn" onclick="pressVirtualKey('T')">T</button>
+                        <button class="key-btn" onclick="pressVirtualKey('U')">U</button>
+                        <button class="key-btn" onclick="pressVirtualKey('V')">V</button>
+                        <button class="key-btn" onclick="pressVirtualKey('W')">W</button>
+                        <button class="key-btn" onclick="pressVirtualKey('X')">X</button>
+                        <button class="key-btn" onclick="pressVirtualKey('Y')">Y</button>
+                        <button class="key-btn" onclick="pressVirtualKey('Z')">Z</button>
+                        <button class="key-btn backspace" onclick="pressVirtualKey('BACKSPACE')">DEL</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Leaderboard Panel -->
+        <div class="side-panel">
+            <div class="panel-title">Mainframe Nodes</div>
+            <ul class="leaderboard-list" id="leaderboard-ui">
+                <!-- Programmatically populated entries -->
+            </ul>
+            
+            <!-- Powerups Diagnostic Manifesto -->
+            <div class="powerup-manifest">
+                <div class="manifest-title">SYSTEM DATASETS (POWER-UPS)</div>
+                <div class="manifest-entry">
+                    <span class="manifest-icon" style="color: #55ff55;">🟢</span>
+                    <div class="manifest-details">
+                        <div class="manifest-name" style="color: #55ff55;">SHIELD CORE [S]</div>
+                        <div class="manifest-desc">Passive 1-hit backup. Absorbs breach, wipes current drawing path, teleports drone to boundary start.</div>
+                    </div>
+                </div>
+                <div class="manifest-entry">
+                    <span class="manifest-icon" style="color: var(--cyan-glow);">🔵</span>
+                    <div class="manifest-details">
+                        <div class="manifest-name" style="color: var(--cyan-glow);">TEMP FREEZE [F]</div>
+                        <div class="manifest-desc">Active chrono decay lock. Freezes all floating Qix swarms in place for 4.0 seconds. Press [F].</div>
+                    </div>
+                </div>
+                <div class="manifest-entry">
+                    <span class="manifest-icon" style="color: #bd00ff;">🟣</span>
+                    <div class="manifest-details">
+                        <div class="manifest-name" style="color: #bd00ff;">NITRO DRIVE [E]</div>
+                        <div class="manifest-desc">Active engine redline. Removes drawing speed limit entirely for 6.0 seconds. Press [E].</div>
+                    </div>
+                </div>
+                <div class="manifest-entry">
+                    <span class="manifest-icon" style="color: #ffaa00;">🟡</span>
+                    <div class="manifest-details">
+                        <div class="manifest-name" style="color: #ffaa00;">EMP SHOCKWAVE [Q]</div>
+                        <div class="manifest-desc">Active panic discharge. Vaporizes all active Sparx on grid, shoves Qix swarms back. Press [Q].</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls-row">
+                <button class="hud-btn" id="pause-btn" onclick="togglePauseGame()">
+                    <span>PAUSE SIMULATION</span>
+                </button>
+                <button class="hud-btn" id="mute-btn" onclick="toggleAudioMute()">
+                    <span>AUDIO STATIC</span>
+                </button>
+                <button class="hud-btn" style="border-color: rgba(255, 0, 80, 0.2);" onclick="resetLeaderboard()">
+                    <span>FLUSH DATASETS</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Navigation Footer -->
+    <div id="panel-footer">
+        <div><b>MOVE:</b> <span class="key-cap">▲</span><span class="key-cap">▼</span><span class="key-cap">◀</span><span class="key-cap">▶</span> / <span class="key-cap">W</span><span class="key-cap">A</span><span class="key-cap">S</span><span class="key-cap">D</span></div>
+        <div><b>DRAW:</b> <span class="key-cap">SPACE</span> Fast (1x) | <span class="key-cap">SPACE</span>+<span class="key-cap">SHIFT</span> Slow (2x)</div>
+        <div><b>TACTICAL:</b> <span class="key-cap">Q</span> EMP | <span class="key-cap">E</span> Nitro | <span class="key-cap">F</span> Freeze &nbsp; <b>SYSTEM:</b> <span class="key-cap">P</span> Pause | <span class="key-cap">M</span> Mute | <span class="key-cap">R</span> Reset</div>
+    </div>
+
+<script>
+// Canvas Reference Setup
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const WIDTH = canvas.width;
+const HEIGHT = canvas.height;
+
+// Game Logic Scale Definitions
+const CELL_SIZE = 4;
+const GRID_WIDTH = WIDTH / CELL_SIZE; // 200
+const GRID_HEIGHT = HEIGHT / CELL_SIZE; // 150
+
+// Offscreen Canvas for Ultra-Fast Pixel Rendering
+const offscreenCanvas = document.createElement('canvas');
+offscreenCanvas.width = GRID_WIDTH;
+offscreenCanvas.height = GRID_HEIGHT;
+const offscreenCtx = offscreenCanvas.getContext('2d');
+const gridImageData = offscreenCtx.createImageData(GRID_WIDTH, GRID_HEIGHT);
+
+// Interactive System State Configuration
+let grid = Array(GRID_WIDTH).fill().map(() => Array(GRID_HEIGHT).fill(0));
+let lives = 3;
+let score = 0;
+let claimedPct = 0.0;
+let currentLevel = 1;
+let gameOver = false;
+let gameWon = false;
+let isPaused = false;
+let startMusicTime = 0;
+
+// Helper to identify if a cell is secured/claimed (initial perimeter, fast claimed, or slow claimed)
+const isSecuredVal = (val) => val === 1 || val === 4 || val === 5;
+
+// Upgradable Theme Profiles
+const activeTheme = {
+    primary: "#00ffff",
+    trailFast: "#00ffff", // Neon Cyan
+    trailSlow: "#ff007f", // Neon Hot Pink
+    borderSecured: "#bc00ff", // Neon Purple
+    gridLine: "rgba(0, 255, 255, 0.04)"
+};
+
+// Powerup Spawning Structs
+const powerups = [];
+const inventory = { shields: 0, freezes: 0, nitros: 0, emps: 0 };
+let freezeTimer = 0;
+let nitroTimer = 0;
+let empShockwaves = [];
+let activeShield = false;
+let invulnTimer = 0;
+
+// Grid Overcharge Emergency Systems State
+let levelTimer = 0;
+const OVERCHARGE_LIMIT = 5400; // 90 seconds (60fps)
+let overchargeTriggered = false;
+
+// Audio System Engine Node Registers
+let audioCtx = null;
+let masterGain = null;
+let drawHumOsc = null;
+let drawHumGain = null;
+let beatInterval = null;
+let currentBeat = 0;
+let lastBeatTime = 0;
+let isMuted = false;
+
+// Fuse Mechanic State
+let fuseActive = false;
+let fuseIndex = 0;
+let stationaryFrames = 0;
+let winTime = 0;
+
+// Screen Shake displacement factor
+let shakeIntensity = 0;
+
+// Floating Ambient Spark Particle Pool
+const particles = [];
+
+// Screen Logging Utility
+function writeLog(message) {
+    const terminal = document.getElementById('terminal-log');
+    const timestamp = ((Date.now() - startMusicTime) / 1000).toFixed(1);
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML = `<span class="log-time">[${timestamp}]</span><span>${message}</span>`;
+    terminal.appendChild(entry);
+    while (terminal.children.length > 5) {
+        terminal.removeChild(terminal.firstChild);
+    }
+}
+
+function formatScore(n) {
+    return String(n).padStart(7, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function formatLives(n) {
+    let html = '';
+    for (let i = 0; i < 3; i++) {
+        const style = i < n
+            ? 'margin-right:4px'
+            : 'margin-right:4px;color:rgba(255,0,127,0.2);text-shadow:none';
+        html += `<span style="${style}">◆</span>`;
+    }
+    return html;
+}
+
+// ----------------------------------------------------
+// LEADERBOARD DATABASES STORAGE SYSTEM
+// ----------------------------------------------------
+const STORAGE_KEY = 'voltaic_qix_scores_v2';
+let leaderboard = [];
+
+function loadLeaderboard() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            leaderboard = JSON.parse(raw);
+        } else {
+            leaderboard = [
+                { initials: "NEX", score: 100000 },
+                { initials: "CYB", score: 80000 },
+                { initials: "STX", score: 60000 },
+                { initials: "VLS", score: 40000 },
+                { initials: "DRV", score: 20000 }
+            ];
+            saveLeaderboard();
+        }
+    } catch (e) {
+        console.error("Local storage read failure:", e);
+    }
+    renderLeaderboardUI();
+}
+
+function saveLeaderboard() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(leaderboard));
+    } catch (e) {
+        console.error("Local storage save failure:", e);
+    }
+}
+
+function renderLeaderboardUI(highlightInitials = "") {
+    const uiContainer = document.getElementById('leaderboard-ui');
+    uiContainer.innerHTML = '';
+    
+    leaderboard.sort((a, b) => b.score - a.score);
+    leaderboard = leaderboard.slice(0, 5);
+
+    leaderboard.forEach((entry, idx) => {
+        const item = document.createElement('li');
+        item.className = 'leaderboard-item';
+        if (entry.initials === highlightInitials) {
+            item.className += ' highlight';
+        }
+        item.innerHTML = `
+            <div><span class="rank">#${idx + 1}</span><span class="initials">${entry.initials}</span></div>
+            <div class="score-num">${entry.score.toLocaleString()}</div>
+        `;
+        uiContainer.appendChild(item);
+    });
+}
+
+function resetLeaderboard() {
+    if (confirm("Reset mainframe leaderboard records? All stored data will be flushed.")) {
+        localStorage.removeItem(STORAGE_KEY);
+        loadLeaderboard();
+        writeLog("LEADERBOARD ARRAYS FLUSHED");
+    }
+}
+
+// ----------------------------------------------------
+// DYNAMIC PROCEDURAL SYNTHESIZER AND SOUNDSCAPE
+// ----------------------------------------------------
+function initAudioEngine() {
+    // Reveal main page layout, boot synth components
+    document.getElementById('audio-prompt').style.display = 'none';
+    startMusicTime = Date.now();
+    writeLog("SYSTEM DEPLOYED");
+    writeLog("GRID HARMONIZER READY");
+    
+    try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+
+        // Setup draw hum synthesizer nodes
+        drawHumOsc = audioCtx.createOscillator();
+        drawHumGain = audioCtx.createGain();
+        drawHumOsc.type = 'sawtooth';
+        
+        // Lowpass filter for deep gritty draw hum
+        const humFilter = audioCtx.createBiquadFilter();
+        humFilter.type = 'lowpass';
+        humFilter.frequency.setValueAtTime(150, audioCtx.currentTime);
+        humFilter.Q.setValueAtTime(4, audioCtx.currentTime);
+        
+        drawHumOsc.connect(humFilter);
+        humFilter.connect(drawHumGain);
+        drawHumGain.connect(masterGain);
+        
+        drawHumGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        drawHumOsc.start();
+        
+        // Start beat soundscape clock loop
+        lastBeatTime = audioCtx.currentTime;
+        beatInterval = setInterval(updateAudioScheduler, 25);
+        
+        // Populate leaderboard visual layers
+        loadLeaderboard();
+    } catch (e) {
+        console.error("Web Audio setup failed:", e);
+    }
+}
+
+function updateAudioScheduler() {
+    if (!audioCtx || gameOver || gameWon || isPaused || isMuted) return;
+    const now = audioCtx.currentTime;
+    
+    // Dynamic tempo based on claim percentage progress
+    // Tempo scales from 120BPM (0% claim) to 180BPM (75% claim target)
+    const bpm = 120 + (claimedPct / 75) * 60;
+    const beatLength = 60 / bpm;
+    
+    while (lastBeatTime < now + 0.08) {
+        scheduleBeat(lastBeatTime, currentBeat);
+        lastBeatTime += beatLength / 2; // Eighth note scheduling increments
+        currentBeat = (currentBeat + 1) % 16;
+    }
+}
+
+function scheduleBeat(time, beat) {
+    if (isMuted || !audioCtx) return;
+    
+    // 1. Kick Drum Synthesizer on quarter notes (Beats 0, 4, 8, 12)
+    if (beat % 4 === 0) {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(masterGain);
+        
+        osc.frequency.setValueAtTime(130, time);
+        osc.frequency.exponentialRampToValueAtTime(45, time + 0.12);
+        
+        gainNode.gain.setValueAtTime(0.35, time);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+        
+        osc.start(time);
+        osc.stop(time + 0.16);
+    }
+    
+    // 2. Synthesized hi-hat noise on backbeats (Beats 2, 6, 10, 14)
+    if (beat % 4 === 2) {
+        // Noise synthesis buffer
+        const bufferSize = audioCtx.sampleRate * 0.05;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+        
+        const noiseNode = audioCtx.createBufferSource();
+        noiseNode.buffer = buffer;
+        
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(8000, time);
+        
+        const gainNode = audioCtx.createGain();
+        noiseNode.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(masterGain);
+        
+        gainNode.gain.setValueAtTime(0.04, time);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+        
+        noiseNode.start(time);
+        noiseNode.stop(time + 0.05);
+    }
+    
+    // 3. Acid Acid Synth walking bassline (played on eighth notes)
+    // Scale progressions based on game state tension
+    let notes = [55, 65.41, 73.42, 65.41, 55, 65.41, 73.42, 82.41]; // Melodic Minor (Default)
+    if (claimedPct > 35 && claimedPct <= 60) {
+        notes = [55, 65.41, 77.78, 73.42, 55, 65.41, 77.78, 65.41]; // Raised Tritone (Tense)
+    } else if (claimedPct > 60) {
+        notes = [55, 58.27, 77.78, 82.41, 55, 58.27, 77.78, 82.41]; // Pure dissonance (Critical Danger)
+    }
+    
+    // Pattern note offset select
+    const noteSelect = notes[beat % notes.length];
+    
+    // Play bass note
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(noteSelect, time);
+    
+    // Resonant sweep filter configurations
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(5.5, time);
+    
+    // Sweeping envelope
+    filter.frequency.setValueAtTime(320, time);
+    filter.frequency.exponentialRampToValueAtTime(100, time + 0.16);
+    
+    osc.connect(filter);
+    filter.connect(gainNode);
+    gainNode.connect(masterGain);
+    
+    gainNode.gain.setValueAtTime(0.12, time);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+    
+    osc.start(time);
+    osc.stop(time + 0.2);
+}
+
+function playSynthSFX(type) {
+    if (!audioCtx || isMuted) return;
+    const now = audioCtx.currentTime;
+    
+    if (type === 'capture') {
+        // Triumphant rising arpeggio laser sequence
+        const chords = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98]; // C major triad steps
+        chords.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(masterGain);
+            
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+            
+            gainNode.gain.setValueAtTime(0.05, now + idx * 0.05);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.15);
+            
+            osc.start(now + idx * 0.05);
+            osc.stop(now + idx * 0.05 + 0.18);
+        });
+    } 
+    else if (type === 'death') {
+        // Collapsing sound wave explosion
+        const osc = audioCtx.createOscillator();
+        const noiseNode = audioCtx.createGain(); // Gain wrapping noise filter
+        const oscGain = audioCtx.createGain();
+        const noiseGain = audioCtx.createGain();
+        
+        osc.connect(oscGain);
+        oscGain.connect(masterGain);
+        
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.7);
+        
+        oscGain.gain.setValueAtTime(0.35, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        
+        osc.start(now);
+        osc.stop(now + 0.75);
+        
+        // Add white noise explosion component
+        const bufferSize = audioCtx.sampleRate * 0.6;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+        const bufferSource = audioCtx.createBufferSource();
+        bufferSource.buffer = buffer;
+        
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1000, now);
+        filter.frequency.exponentialRampToValueAtTime(100, now + 0.6);
+        
+        bufferSource.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(masterGain);
+        
+        noiseGain.gain.setValueAtTime(0.3, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        
+        bufferSource.start(now);
+        bufferSource.stop(now + 0.65);
+    }
+    else if (type === 'powerup') {
+        // Futuristic cybernetic chime chord
+        const freqs = [880, 1109.73, 1318.51, 1661.22]; // A Maj7 chord stack
+        freqs.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(masterGain);
+            
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.03);
+            
+            gainNode.gain.setValueAtTime(0.08, now + idx * 0.03);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.03 + 0.4);
+            
+            osc.start(now + idx * 0.03);
+            osc.stop(now + idx * 0.03 + 0.45);
+        });
+    }
+    else if (type === 'shieldBreak') {
+        // High frequency glass shattering chime
+        const freqs = [2000, 2400, 2800, 3200];
+        freqs.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(masterGain);
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.linearRampToValueAtTime(100, now + 0.4);
+            
+            gainNode.gain.setValueAtTime(0.1, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            
+            osc.start(now);
+            osc.stop(now + 0.45);
+        });
+    }
+    else if (type === 'levelWin') {
+        // Triumphant synth arpeggio fanfares
+        const sequence = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+        sequence.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(masterGain);
+            
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            
+            gainNode.gain.setValueAtTime(0.1, now + idx * 0.07);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.3);
+            
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.35);
+        });
+    }
+    else if (type === 'nitro') {
+        // Rapid upward cyber engine rev sweep
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(masterGain);
+        
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(1800, now + 0.5);
+        
+        gainNode.gain.setValueAtTime(0.2, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        
+        osc.start(now);
+        osc.stop(now + 0.6);
+    }
+    else if (type === 'emp') {
+        // Low rumble shockwave with noise discharge
+        const osc = audioCtx.createOscillator();
+        const oscGain = audioCtx.createGain();
+        osc.connect(oscGain);
+        oscGain.connect(masterGain);
+        
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(120, now);
+        osc.frequency.linearRampToValueAtTime(30, now + 0.8);
+        
+        oscGain.gain.setValueAtTime(0.4, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        
+        osc.start(now);
+        osc.stop(now + 0.85);
+
+        // Heavy low-pass noise rumble
+        const bufferSize = audioCtx.sampleRate * 0.8;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+        const noiseNode = audioCtx.createBufferSource();
+        noiseNode.buffer = buffer;
+        
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(300, now);
+        filter.frequency.exponentialRampToValueAtTime(40, now + 0.8);
+        
+        const noiseGain = audioCtx.createGain();
+        noiseNode.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(masterGain);
+        
+        noiseGain.gain.setValueAtTime(0.35, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+        
+        noiseNode.start(now);
+        noiseNode.stop(now + 0.8);
+    }
+    else if (type === 'alarm') {
+        // High intensity emergency reactor beep
+        for (let i = 0; i < 3; i++) {
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(masterGain);
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(987.77, now + i * 0.25); // B5 warning beep
+            
+            gainNode.gain.setValueAtTime(0.12, now + i * 0.25);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, now + i * 0.25 + 0.18);
+            
+            osc.start(now + i * 0.25);
+            osc.stop(now + i * 0.25 + 0.2);
+        }
+    }
+}
+
+function updateDrawHum(drawMode, active) {
+    if (!audioCtx || !drawHumGain || isMuted) return;
+    const now = audioCtx.currentTime;
+    
+    if (active) {
+        const targetFreq = (drawMode === 3) ? 75 : 150; // Grittier, lower pitch for slow drawing
+        drawHumOsc.frequency.setTargetAtTime(targetFreq, now, 0.05);
+        
+        const targetVolume = (drawMode === 3) ? 0.08 : 0.05;
+        drawHumGain.gain.setTargetAtTime(targetVolume, now, 0.1);
+    } else {
+        drawHumGain.gain.setTargetAtTime(0.001, now, 0.15); // Fade out hum
+    }
+}
+
+function toggleAudioMute() {
+    isMuted = !isMuted;
+    const btn = document.getElementById('mute-btn');
+    if (isMuted) {
+        btn.querySelector('span').innerText = "RESTORE SIGNAL";
+        btn.style.boxShadow = "none";
+        btn.style.borderColor = "rgba(255,255,255,0.1)";
+        if (drawHumGain) drawHumGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        writeLog("AUDIO OUTPUT DEACTIVATED");
+    } else {
+        btn.querySelector('span').innerText = "AUDIO STATIC";
+        btn.style.boxShadow = "";
+        btn.style.borderColor = "";
+        writeLog("AUDIO WAVEFORMS LINKED");
+    }
+}
+
+// ----------------------------------------------------
+// SHAKE AND AMBIENT PARTICLES SYSTEMS
+// ----------------------------------------------------
+function triggerScreenShake(duration = 15) {
+    shakeIntensity = duration;
+}
+
+function applyScreenShake() {
+    if (shakeIntensity > 0) {
+        const dx = (Math.random() - 0.5) * shakeIntensity * 0.5;
+        const dy = (Math.random() - 0.5) * shakeIntensity * 0.5;
+        ctx.translate(dx, dy);
+        shakeIntensity--;
+    }
+}
+
+function spawnExplosion(x, y, color, count = 20) {
+    for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 4 + 2;
+        particles.push({
+            x: x, y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            color: color,
+            size: Math.random() * 3 + 1.5,
+            alpha: 1,
+            decay: Math.random() * 0.02 + 0.015
+        });
+    }
+}
+
+function updateAndDrawParticles() {
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+        
+        if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+        }
+        
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 4;
+        ctx.shadowColor = p.color;
+        ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1.0;
+    ctx.shadowBlur = 0; // Reset canvas shadows
+}
+
+// ----------------------------------------------------
+// POWERUPS PROCEDURAL SPAWNER
+// ----------------------------------------------------
+function spawnPowerup() {
+    if (powerups.length >= 3 || gameOver || gameWon || isPaused) return;
+    
+    // Find a random unoccupied cell on the board
+    let safetyCounter = 0;
+    while (safetyCounter < 50) {
+        const rx = Math.floor(Math.random() * (GRID_WIDTH - 6)) + 3;
+        const ry = Math.floor(Math.random() * (GRID_HEIGHT - 6)) + 3;
+        
+        if (grid[rx][ry] === 0) {
+            const types = ['SHIELD', 'FREEZE', 'NITRO', 'EMP'];
+            const chosenType = types[Math.floor(Math.random() * types.length)];
+            powerups.push({
+                x: rx * CELL_SIZE + CELL_SIZE/2,
+                y: ry * CELL_SIZE + CELL_SIZE/2,
+                type: chosenType,
+                pulse: Math.random() * Math.PI
+            });
+            writeLog(`POWERUP BEACON INJECTED: ${chosenType}`);
+            break;
+        }
+        safetyCounter++;
+    }
+}
+setInterval(spawnPowerup, 8500);
+
+// ----------------------------------------------------
+// ENEMY BEHAVIOR ENGINES: SPLIT QIX MATRIX SWARM
+// ----------------------------------------------------
+class QixSwarm {
+    constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.vx = (Math.random() > 0.5 ? 1.4 : -1.4) * (1.1 + currentLevel * 0.15);
+        this.vy = (Math.random() > 0.5 ? 1.2 : -1.2) * (1.1 + currentLevel * 0.15);
+        this.color = color;
+        this.radius = 35;
+        
+        // Sub-nodes generating high-tech rotating geometric vectors
+        this.nodes = Array(8).fill().map((_, idx) => ({
+            angle: (idx / 8) * Math.PI * 2,
+            rotSpeed: (Math.random() * 0.03 + 0.015) * (Math.random() > 0.5 ? 1 : -1),
+            pulseSpeed: 0.05 + Math.random() * 0.05,
+            pulsePhase: Math.random() * Math.PI,
+            x: x, y: y
+        }));
+        
+        // Historical buffer stores past frame coordinates for trailing neon strings
+        this.history = Array(10).fill().map(() => Array(8).fill().map(() => ({ x: x, y: y })));
+    }
+
+    update() {
+        if (freezeTimer > 0) return; // Qix is frozen
+
+        // Move head center position
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // Bounce center position off border grids of value 1 & bounds
+        const gx = Math.floor(this.x / CELL_SIZE);
+        const gy = Math.floor(this.y / CELL_SIZE);
+        
+        const pad = 2; // boundary padding cells
+        
+        // Horizontal bouncing
+        if (gx <= pad || gx >= GRID_WIDTH - pad - 1 || isSecuredVal(grid[gx][Math.floor(this.y / CELL_SIZE)])) {
+            this.vx *= -1;
+            this.x += this.vx * 2;
+        }
+        // Vertical bouncing
+        if (gy <= pad || gy >= GRID_HEIGHT - pad - 1 || isSecuredVal(grid[Math.floor(this.x / CELL_SIZE)][gy])) {
+            this.vy *= -1;
+            this.y += this.vy * 2;
+        }
+
+        // Keep inside absolute boundary coordinates
+        this.x = Math.max(pad * CELL_SIZE, Math.min(WIDTH - pad * CELL_SIZE, this.x));
+        this.y = Math.max(pad * CELL_SIZE, Math.min(HEIGHT - pad * CELL_SIZE, this.y));
+
+        // Push current coordinates to historical buffer
+        this.history.unshift(this.nodes.map(n => ({ x: n.x, y: n.y })));
+        this.history.pop();
+
+        // Update geometric rotating nodes
+        this.nodes.forEach(n => {
+            n.angle += n.rotSpeed;
+            n.pulsePhase += n.pulseSpeed;
+            const currentRad = this.radius * (0.6 + Math.sin(n.pulsePhase) * 0.4);
+            n.x = this.x + Math.cos(n.angle) * currentRad;
+            n.y = this.y + Math.sin(n.angle) * currentRad;
+        });
+    }
+
+    draw() {
+        const isFrozen = (freezeTimer > 0);
+        const colorToUse = isFrozen ? "#00aaff" : this.color;
+
+        // Draw trailing ghost vector structures
+        this.history.forEach((nodesFrame, fIdx) => {
+            const opacity = (1 - (fIdx / this.history.length)) * 0.15;
+            ctx.strokeStyle = colorToUse;
+            ctx.lineWidth = 1.0;
+            ctx.globalAlpha = opacity;
+            
+            ctx.beginPath();
+            for (let i = 0; i < nodesFrame.length; i++) {
+                const nextNode = nodesFrame[(i + 1) % nodesFrame.length];
+                ctx.moveTo(nodesFrame[i].x, nodesFrame[i].y);
+                ctx.lineTo(nextNode.x, nextNode.y);
+            }
+            ctx.stroke();
+        });
+        ctx.globalAlpha = 1.0;
+
+        // Draw primary active vector nodes
+        ctx.strokeStyle = colorToUse;
+        ctx.lineWidth = 2.0;
+        ctx.shadowBlur = isFrozen ? 15 : 10;
+        ctx.shadowColor = colorToUse;
+        ctx.beginPath();
+        for (let i = 0; i < this.nodes.length; i++) {
+            const nextNode = this.nodes[(i + 1) % this.nodes.length];
+            ctx.moveTo(this.nodes[i].x, this.nodes[i].y);
+            ctx.lineTo(nextNode.x, nextNode.y);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Render rotating digital chrono lock rings if frozen!
+        if (isFrozen) {
+            ctx.strokeStyle = "rgba(0, 170, 255, 0.4)";
+            ctx.lineWidth = 1.5;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = "#00aaff";
+            
+            // Outer lock ring
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius + 15, Date.now() * 0.002, Date.now() * 0.002 + Math.PI * 1.5);
+            ctx.stroke();
+            
+            // Inner lock ring rotating opposite
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius + 8, -Date.now() * 0.003, -Date.now() * 0.003 + Math.PI * 1.2);
+            ctx.stroke();
+            
+            // Chrono icon lock indicator
+            ctx.fillStyle = "#00aaff";
+            ctx.font = "9px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("CHRONO LOCK", this.x, this.y - this.radius - 25);
+            ctx.shadowBlur = 0;
+        }
+    }
+}
+
+// Global Swarm registers
+let swarms = [new QixSwarm(400, 300, activeTheme.trailFast)];
+let mutationTriggered = false;
+
+// ----------------------------------------------------
+// ENEMY CRAWLERS: PERIMETER WALL-FOLLOWING SPARX
+// ----------------------------------------------------
+class SparxUnit {
+    constructor(gridX, gridY, sidePreference) {
+        this.gx = gridX; // Integer grid coordinate
+        this.gy = gridY;
+        this.renderX = gridX * CELL_SIZE + CELL_SIZE/2;
+        this.renderY = gridY * CELL_SIZE + CELL_SIZE/2;
+        this.vx = 0; // Grid direction vector
+        this.vy = 1; 
+        
+        // 'LEFT' or 'RIGHT' hand wall-following rule
+        this.sidePreference = sidePreference; 
+        this.moveCooldown = 0;
+        this.pulse = Math.random() * Math.PI;
+    }
+
+    // Helper checks if grid cell represents border perimeter of claimed shape
+    isPerimeter(x, y) {
+        if (x < 0 || x >= GRID_WIDTH || y < 0 || y >= GRID_HEIGHT) return false;
+        if (!isSecuredVal(grid[x][y])) return false;
+        
+        // A claimed cell is border perimeter ONLY if it touches at least one active empty cell
+        if (x > 0 && grid[x-1][y] === 0) return true;
+        if (x < GRID_WIDTH - 1 && grid[x+1][y] === 0) return true;
+        if (y > 0 && grid[x][y-1] === 0) return true;
+        if (y < GRID_HEIGHT - 1 && grid[x][y+1] === 0) return true;
+        
+        return false;
+    }
+
+    update() {
+        if (freezeTimer > 0) return; // Frozen
+
+        this.moveCooldown--;
+        if (this.moveCooldown <= 0) {
+            // Patrol speed scales with active stage level
+            this.moveCooldown = Math.max(1, 4 - Math.floor(currentLevel / 2));
+            
+            // Calculate neighbors relative to current direction for Left/Right hand wall following
+            const currentDir = [this.vx, this.vy];
+            const leftDir = [-this.vy, this.vx];
+            const rightDir = [this.vy, -this.vx];
+            const backDir = [-this.vx, -this.vy];
+            
+            // Candidate directions in order of preference depending on side hugging rule
+            let options = [];
+            if (this.sidePreference === 'LEFT') {
+                options = [
+                    { dir: leftDir, cell: [this.gx + leftDir[0], this.gy + leftDir[1]] },
+                    { dir: currentDir, cell: [this.gx + currentDir[0], this.gy + currentDir[1]] },
+                    { dir: rightDir, cell: [this.gx + rightDir[0], this.gy + rightDir[1]] },
+                    { dir: backDir, cell: [this.gx + backDir[0], this.gy + backDir[1]] }
+                ];
+            } else {
+                options = [
+                    { dir: rightDir, cell: [this.gx + rightDir[0], this.gy + rightDir[1]] },
+                    { dir: currentDir, cell: [this.gx + currentDir[0], this.gy + currentDir[1]] },
+                    { dir: leftDir, cell: [this.gx + leftDir[0], this.gy + leftDir[1]] },
+                    { dir: backDir, cell: [this.gx + backDir[0], this.gy + backDir[1]] }
+                ];
+            }
+            
+            // Choose first valid perimeter cell choice
+            let moved = false;
+            for (let opt of options) {
+                if (this.isPerimeter(opt.cell[0], opt.cell[1])) {
+                    this.gx = opt.cell[0];
+                    this.gy = opt.cell[1];
+                    this.vx = opt.dir[0];
+                    this.vy = opt.dir[1];
+                    moved = true;
+                    break;
+                }
+            }
+            
+            // Fallback emergency safety loop
+            if (!moved) {
+                // Find any adjacent border cell to snap to
+                const adj = [[1,0], [-1,0], [0,1], [0,-1]];
+                for (let a of adj) {
+                    const nx = this.gx + a[0];
+                    const ny = this.gy + a[1];
+                    if (this.isPerimeter(nx, ny)) {
+                        this.gx = nx;
+                        this.gy = ny;
+                        this.vx = a[0];
+                        this.vy = a[1];
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Smooth canvas interpolation for premium display results
+        const tx = this.gx * CELL_SIZE + CELL_SIZE/2;
+        const ty = this.gy * CELL_SIZE + CELL_SIZE/2;
+        this.renderX += (tx - this.renderX) * 0.25;
+        this.renderY += (ty - this.renderY) * 0.25;
+        this.pulse += 0.08;
+    }
+
+    draw() {
+        const isRed = this.isRed;
+        const size = (isRed ? 7 : 5) + Math.sin(this.pulse) * 1.5;
+        const color = isRed ? "#ff003c" : "#ff5500";
+        
+        ctx.fillStyle = color;
+        ctx.shadowBlur = isRed ? 12 : 8;
+        ctx.shadowColor = color;
+        ctx.beginPath();
+        ctx.arc(this.renderX, this.renderY, size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Spark particles trailing off Sparx
+        if (Math.random() < 0.25 && freezeTimer <= 0) {
+            particles.push({
+                x: this.renderX, y: this.renderY,
+                vx: (Math.random() - 0.5) * 2.5,
+                vy: (Math.random() - 0.5) * 2.5,
+                color: isRed ? "#ff0055" : "#ff8800",
+                size: Math.random() * 2 + 1,
+                alpha: 1,
+                decay: 0.03
+            });
+        }
+    }
+}
+
+// Global Sparx registers
+const sparxList = [
+    new SparxUnit(0, 0, 'LEFT'),
+    new SparxUnit(GRID_WIDTH - 1, 0, 'RIGHT')
+];
+
+// ----------------------------------------------------
+// PLAYER SHIP ENTITY STRUCTS AND MOVEMENT PHYSICS
+// ----------------------------------------------------
+const player = {
+    // Logical grid coordinate targets
+    gridX: 100,
+    gridY: 149,
+    // Smooth rendering interpolators
+    renderX: 100 * CELL_SIZE + CELL_SIZE/2, // 402
+    renderY: 149 * CELL_SIZE + CELL_SIZE/2, // 598
+    
+    isDrawing: false,
+    drawMode: 0, // 0 = none, 2 = fast (cyan), 3 = slow (pink)
+    trailPath: [], // Array stores chronological cell coordinate list {x, y}
+    
+    lastSafeX: 100,
+    lastSafeY: 149,
+    cooldown: 0
+};
+
+// Bresenham's line algorithm guarantees no gaps in grid trails
+function drawBresenhamLine(x0, y0, x1, y1, val) {
+    const dx = Math.abs(x1 - x0);
+    const dy = Math.abs(y1 - y0);
+    const sx = (x0 < x1) ? 1 : -1;
+    const sy = (y0 < y1) ? 1 : -1;
+    let err = dx - dy;
+    
+    let cx = x0;
+    let cy = y0;
+
+    while (true) {
+        // Mark trail coordinates on grid
+        if (!isSecuredVal(grid[cx][cy])) {
+            grid[cx][cy] = val;
+            // Record coordinate inside trail path array if not already present
+            if (!player.trailPath.some(c => c.x === cx && c.y === cy)) {
+                player.trailPath.push({ x: cx, y: cy });
+            }
+        }
+        
+        if (cx === x1 && cy === y1) break;
+        const e2 = 2 * err;
+        if (e2 > -dy) { err -= dy; cx += sx; }
+        if (e2 < dx) { err += dx; cy += sy; }
+    }
+}
+
+// Keyboard input mapping registers
+const keys = {};
+window.addEventListener('keydown', e => {
+    let handled = false;
+    const modalOpen = document.getElementById('high-score-modal').style.display === 'flex';
+
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
+        handled = true;
+    }
+
+    if (!modalOpen) {
+        if (e.code === 'KeyP' || e.code === 'Escape') {
+            togglePauseGame();
+            handled = true;
+        } else if (e.code === 'KeyM') {
+            toggleAudioMute();
+            handled = true;
+        } else if (e.code === 'KeyR' && (gameOver || gameWon)) {
+            restartSimulation();
+            handled = true;
+        } else if (e.code === 'KeyQ') {
+            triggerManualEMP();
+            handled = true;
+        } else if (e.code === 'KeyE') {
+            triggerManualNitro();
+            handled = true;
+        } else if (e.code === 'KeyF') {
+            triggerManualFreeze();
+            handled = true;
+        }
+    }
+
+    keys[e.code] = true;
+    if (handled) e.preventDefault();
+});
+
+window.addEventListener('keyup', e => {
+    keys[e.code] = false;
+});
+
+function handlePlayerEngine() {
+    if (player.cooldown > 0) {
+        player.cooldown--;
+        return;
+    }
+
+    // Helper checks if coordinate is on the active border perimeter (touching empty space)
+    function isPlayerPerimeter(x, y) {
+        if (x < 0 || x >= GRID_WIDTH || y < 0 || y >= GRID_HEIGHT) return false;
+        if (!isSecuredVal(grid[x][y])) return false;
+        
+        // A boundary cell is only perimeter if adjacent to at least one empty space or drawing trail cell
+        if (x > 0 && (grid[x-1][y] === 0 || grid[x-1][y] === 2 || grid[x-1][y] === 3)) return true;
+        if (x < GRID_WIDTH - 1 && (grid[x+1][y] === 0 || grid[x+1][y] === 2 || grid[x+1][y] === 3)) return true;
+        if (y > 0 && (grid[x][y-1] === 0 || grid[x][y-1] === 2 || grid[x][y-1] === 3)) return true;
+        if (y < GRID_HEIGHT - 1 && (grid[x][y+1] === 0 || grid[x][y+1] === 2 || grid[x][y+1] === 3)) return true;
+        
+        return false;
+    }
+
+    // Capture user directions (restricts to authentic responsive 4-way navigation)
+    let dx = 0;
+    let dy = 0;
+    if (keys.ArrowUp || keys.KeyW) { dy = -1; }
+    else if (keys.ArrowDown || keys.KeyS) { dy = 1; }
+    else if (keys.ArrowLeft || keys.KeyA) { dx = -1; }
+    else if (keys.ArrowRight || keys.KeyD) { dx = 1; }
+
+    if (dx === 0 && dy === 0) {
+        // Increment stationary idle frames when active drawing to launch Trail Fuse
+        if (player.isDrawing) {
+            stationaryFrames++;
+            if (stationaryFrames > 150) { // 2.5 seconds threshold (more forgiving)
+                fuseActive = true;
+                document.getElementById('fuse-warn').style.display = 'block';
+            }
+        }
+        return;
+    }
+
+    // Reset stationary idle tracking upon movement detection
+    stationaryFrames = 0;
+    if (fuseActive) {
+        fuseActive = false;
+        fuseIndex = 0;
+        document.getElementById('fuse-warn').style.display = 'none';
+        writeLog("FUSE EXTINGUISHED");
+    }
+
+    const isSlow = keys.Space && (keys.ShiftLeft || keys.ShiftRight);
+    // Draw mode defaults to Space state unless already drawing (in which case keep drawing in current mode)
+    const currentDrawMode = player.isDrawing ? player.drawMode : (keys.Space ? (isSlow ? 3 : 2) : 0);
+    
+    // Target logical grid coordinate
+    const targetX = Math.max(0, Math.min(GRID_WIDTH - 1, player.gridX + dx));
+    const targetY = Math.max(0, Math.min(GRID_HEIGHT - 1, player.gridY + dy));
+    
+    const startCell = grid[player.gridX][player.gridY];
+    const destCell = grid[targetX][targetY];
+    
+    if (player.isDrawing) {
+        // We are already drawing a trail
+        if (destCell === 2 || destCell === 3) {
+            // Collision: hit own trail
+            triggerPlayerDeath();
+            return;
+        }
+
+        if (isSecuredVal(destCell)) {
+            // Completed loop back to boundary cell instantly! (regardless of Space key held state)
+            drawBresenhamLine(player.gridX, player.gridY, targetX, targetY, player.drawMode);
+            player.gridX = targetX;
+            player.gridY = targetY;
+            processFloodCapture();
+            updateDrawHum(0, false);
+        } else {
+            // Continuing drawing in empty space
+            drawBresenhamLine(player.gridX, player.gridY, targetX, targetY, player.drawMode);
+            player.gridX = targetX;
+            player.gridY = targetY;
+            player.cooldown = (nitroTimer > 0) ? 0 : ((player.drawMode === 3) ? 2 : 1);
+            updateDrawHum(player.drawMode, true);
+        }
+    } else {
+        // We are NOT drawing yet
+        if (currentDrawMode > 0 && destCell === 0) {
+            // Initiate drawing: step off boundary into empty space while holding Space
+            player.isDrawing = true;
+            player.drawMode = currentDrawMode;
+            player.lastSafeX = player.gridX;
+            player.lastSafeY = player.gridY;
+            writeLog("TRAIL VECTOR INJECTED");
+            
+            drawBresenhamLine(player.gridX, player.gridY, targetX, targetY, player.drawMode);
+            player.gridX = targetX;
+            player.gridY = targetY;
+            player.cooldown = (nitroTimer > 0) ? 0 : ((player.drawMode === 3) ? 2 : 1);
+            updateDrawHum(player.drawMode, true);
+        } else if (isSecuredVal(destCell) && isPlayerPerimeter(targetX, targetY)) {
+            // Just walk along existing border perimeter (blocked if trying to step into filled interior)
+            player.gridX = targetX;
+            player.gridY = targetY;
+            player.cooldown = 1;
+            updateDrawHum(0, false);
+        }
+        // If trying to step off boundary without holding Space, or trying to walk into interior, movement is blocked (do nothing)
+    }
+}
+
+// ----------------------------------------------------
+// FLOOD FILL AND AREA CAPTURE CALCULATION ENGINE
+// ----------------------------------------------------
+function processFloodCapture() {
+    // 1. Solidify active trail cells into standard boundary cells
+    let containsSlow = false;
+    for (let c of player.trailPath) {
+        if (grid[c.x][c.y] === 3) containsSlow = true;
+    }
+    const claimVal = containsSlow ? 5 : 4;
+    for (let c of player.trailPath) {
+        grid[c.x][c.y] = claimVal;
+    }
+    
+    // 2. Perform BFS from all active Qix coordinates to locate reachable empty spaces
+    // Snap Qix swarm coordinate out of boundary cells to prevent trapped BFS
+    function findClosestEmptyCell(startX, startY) {
+        if (startX < 0 || startX >= GRID_WIDTH || startY < 0 || startY >= GRID_HEIGHT) {
+            return [startX, startY];
+        }
+        if (grid[startX][startY] === 0) {
+            return [startX, startY];
+        }
+        // Spiral BFS search outwards to find closest unoccupied cell
+        const qVisited = Array(GRID_WIDTH).fill().map(() => Array(GRID_HEIGHT).fill(false));
+        const q = [[startX, startY]];
+        qVisited[startX][startY] = true;
+        
+        let safety = 400; // safety ceiling
+        while (q.length > 0 && safety > 0) {
+            const [cx, cy] = q.shift();
+            if (grid[cx][cy] === 0) {
+                return [cx, cy];
+            }
+            const neighbors = [
+                [cx + 1, cy], [cx - 1, cy],
+                [cx, cy + 1], [cx, cy - 1]
+            ];
+            for (let [nx, ny] of neighbors) {
+                if (nx >= 0 && nx < GRID_WIDTH && ny >= 0 && ny < GRID_HEIGHT) {
+                    if (!qVisited[nx][ny]) {
+                        qVisited[nx][ny] = true;
+                        q.push([nx, ny]);
+                    }
+                }
+            }
+            safety--;
+        }
+        return [startX, startY]; // fallback
+    }
+
+    const visited = Array(GRID_WIDTH).fill().map(() => Array(GRID_HEIGHT).fill(false));
+    const queue = [];
+    
+    swarms.forEach(s => {
+        const gx = Math.max(0, Math.min(GRID_WIDTH - 1, Math.floor(s.x / CELL_SIZE)));
+        const gy = Math.max(0, Math.min(GRID_HEIGHT - 1, Math.floor(s.y / CELL_SIZE)));
+        
+        const [sx, sy] = findClosestEmptyCell(gx, gy);
+        queue.push([sx, sy]);
+        visited[sx][sy] = true;
+    });
+
+    while (queue.length > 0) {
+        const [cx, cy] = queue.shift();
+        const neighbors = [
+            [cx + 1, cy], [cx - 1, cy],
+            [cx, cy + 1], [cx, cy - 1]
+        ];
+        
+        for (let [nx, ny] of neighbors) {
+            if (nx >= 0 && nx < GRID_WIDTH && ny >= 0 && ny < GRID_HEIGHT) {
+                if (!visited[nx][ny] && grid[nx][ny] === 0) {
+                    visited[nx][ny] = true;
+                    queue.push([nx, ny]);
+                }
+            }
+        }
+    }
+
+    // 3. Flood-fill all unvisited cells (representing the secured closed region)
+    let newlyClaimed = 0;
+    for (let x = 0; x < GRID_WIDTH; x++) {
+        for (let y = 0; y < GRID_HEIGHT; y++) {
+            if (grid[x][y] === 0 && !visited[x][y]) {
+                grid[x][y] = claimVal;
+                newlyClaimed++;
+                
+                // Spawn high density neon capture fireworks occasionally
+                if (Math.random() < 0.08) {
+                    particles.push({
+                        x: x * CELL_SIZE + CELL_SIZE/2,
+                        y: y * CELL_SIZE + CELL_SIZE/2,
+                        vx: (Math.random() - 0.5) * 3,
+                        vy: (Math.random() - 0.5) * 3,
+                        color: containsSlow ? activeTheme.trailSlow : activeTheme.trailFast,
+                        size: Math.random() * 2 + 1,
+                        alpha: 1,
+                        decay: 0.02
+                    });
+                }
+            }
+        }
+    }
+
+    // 4. Update core score counters
+    const multiplier = containsSlow ? 2 : 1;
+    const basePoints = newlyClaimed * multiplier * 5;
+    score += basePoints;
+
+    // Award bonus score for massive slice maneuvers
+    const cutPct = (newlyClaimed / (GRID_WIDTH * GRID_HEIGHT)) * 100;
+    if (cutPct >= 15) {
+        const bonus = Math.floor(cutPct * 1500);
+        score += bonus;
+        writeLog(`MASSIVE CUT BONUS: +${bonus.toLocaleString()}`);
+    }
+
+    // 5. Update global claimed progress percentages
+    let totalClaimed = 0;
+    for (let x = 0; x < GRID_WIDTH; x++) {
+        for (let y = 0; y < GRID_HEIGHT; y++) {
+            if (isSecuredVal(grid[x][y])) totalClaimed++;
+        }
+    }
+    
+    claimedPct = parseFloat(((totalClaimed / (GRID_WIDTH * GRID_HEIGHT)) * 100).toFixed(1));
+    
+    // 6. Gather active powerups inside secured boundaries
+    for (let i = powerups.length - 1; i >= 0; i--) {
+        const p = powerups[i];
+        const pgx = Math.floor(p.x / CELL_SIZE);
+        const pgy = Math.floor(p.y / CELL_SIZE);
+        if (isSecuredVal(grid[pgx][pgy])) {
+            collectPowerup(p);
+            powerups.splice(i, 1);
+        }
+    }
+
+    // 7. Visual and audio impact hits
+    playSynthSFX('capture');
+    triggerScreenShake(14);
+    spawnExplosion(player.gridX * CELL_SIZE, player.gridY * CELL_SIZE, containsSlow ? activeTheme.trailSlow : activeTheme.trailFast, 25);
+    writeLog(`MATRIX SECURED: +${newlyClaimed} CELLS`);
+
+    // Reset active player trail trackers
+    player.isDrawing = false;
+    player.trailPath = [];
+    player.lastSafeX = player.gridX;
+    player.lastSafeY = player.gridY;
+    
+    // Extinguish trail fuse
+    fuseActive = false;
+    fuseIndex = 0;
+    stationaryFrames = 0;
+    document.getElementById('fuse-warn').style.display = 'none';
+
+    updateHUD();
+
+    // Split Qix mutation trigger at 45%+ claim progress
+    if (claimedPct >= 45 && !mutationTriggered && swarms.length < 2) {
+        mutationTriggered = true;
+        writeLog("QIX KINETIC MUTATION: SPLIT");
+        const head = swarms[0];
+        const s2 = new QixSwarm(head.x, head.y, '#ff00aa');
+        s2.vx = -head.vx;
+        s2.vy = -head.vy;
+        swarms.push(s2);
+    }
+
+    // Stage level clear victory check
+    if (claimedPct >= 75) {
+        triggerStageWin();
+    }
+}
+
+function collectPowerup(p) {
+    playSynthSFX('powerup');
+    if (p.type === 'SHIELD') {
+        inventory.shields++;
+        activeShield = true;
+        writeLog("SHIELD CORE CONNECTED (PASSIVE)");
+    } else if (p.type === 'FREEZE') {
+        inventory.freezes++;
+        writeLog("FREEZE CHARGED: PRESS 'F' TO ACTIVE");
+    } else if (p.type === 'NITRO') {
+        inventory.nitros++;
+        writeLog("NITRO DRIVE CHARGED: PRESS 'E' TO ACTIVE");
+    } else if (p.type === 'EMP') {
+        inventory.emps++;
+        writeLog("EMP DISCHARGE CHARGED: PRESS 'Q' TO ACTIVE");
+    }
+    updateHUD();
+}
+
+function triggerManualFreeze() {
+    if (isPaused || gameOver || gameWon || !audioCtx) return;
+    if (inventory.freezes > 0 && freezeTimer <= 0) {
+        inventory.freezes--;
+        freezeTimer = 240; // 4 seconds matrix freeze
+        playSynthSFX('powerup');
+        writeLog("CHRONO DECAY COMMENCED");
+        updateHUD();
+    }
+}
+
+function triggerManualNitro() {
+    if (isPaused || gameOver || gameWon || !audioCtx) return;
+    if (inventory.nitros > 0 && nitroTimer <= 0) {
+        inventory.nitros--;
+        nitroTimer = 360; // 6 seconds nitro drive
+        playSynthSFX('nitro');
+        writeLog("NITRO PROPULSION ACTIVE");
+        updateHUD();
+    }
+}
+
+function triggerManualEMP() {
+    if (isPaused || gameOver || gameWon || !audioCtx) return;
+    if (inventory.emps > 0) {
+        inventory.emps--;
+        triggerEMP();
+        updateHUD();
+    }
+}
+
+function triggerEMP() {
+    playSynthSFX('emp');
+    triggerScreenShake(20);
+    writeLog("EMP SHOCKWAVE DISCHARGED");
+    
+    // Add expanding shockwave centered on the player
+    empShockwaves.push({
+        x: player.renderX,
+        y: player.renderY,
+        radius: 0,
+        maxRadius: 350,
+        speed: 8
+    });
+}
+
+// ----------------------------------------------------
+// COLLISION ENGINES AND PLAYER DEATH LOGIC
+// ----------------------------------------------------
+function processCollisions() {
+    if (gameOver || gameWon || isPaused || invulnTimer > 0) return;
+
+    // Check Trail Fuse updates and collision
+    if (fuseActive && player.isDrawing && player.trailPath.length > 0) {
+        // Fuse burns at 0.5 cells per frame
+        fuseIndex += 0.55;
+        if (Math.random() < 0.4) {
+            const fuseCell = player.trailPath[Math.min(player.trailPath.length - 1, Math.floor(fuseIndex))];
+            particles.push({
+                x: fuseCell.x * CELL_SIZE + CELL_SIZE/2,
+                y: fuseCell.y * CELL_SIZE + CELL_SIZE/2,
+                vx: (Math.random() - 0.5) * 4,
+                vy: (Math.random() - 0.5) * 4,
+                color: "#ff003c",
+                size: Math.random() * 3 + 1,
+                alpha: 1,
+                decay: 0.04
+            });
+        }
+
+        const burnPct = Math.min(100, Math.floor((fuseIndex / Math.max(1, player.trailPath.length - 1)) * 100));
+        document.getElementById('fuse-warn').innerText = `FUSE BURNING — ${100 - burnPct}% TRAIL REMAINING`;
+
+        if (fuseIndex >= player.trailPath.length - 1) {
+            writeLog("TRAIL TERMINATION: FUSE FUSION");
+            triggerPlayerDeath();
+            return; // Terminate checking immediately
+        }
+    }
+
+    // 1. Qix-to-trail and Qix-to-player collision checks (ONLY active when drawing!)
+    if (player.isDrawing) {
+        for (let s of swarms) {
+            for (let n of s.nodes) {
+                const gx = Math.floor(n.x / CELL_SIZE);
+                const gy = Math.floor(n.y / CELL_SIZE);
+                
+                if (gx >= 0 && gx < GRID_WIDTH && gy >= 0 && gy < GRID_HEIGHT) {
+                    // If Qix touches active trail pixels
+                    if (grid[gx][gy] === 2 || grid[gx][gy] === 3) {
+                        writeLog("TRAIL BREACH DETECTED");
+                        triggerPlayerDeath();
+                        return; // Terminate checking immediately
+                    }
+                }
+                
+                // Check direct proximity player collision (only when drawing)
+                const dist = Math.hypot(n.x - player.renderX, n.y - player.renderY);
+                if (dist < 14) {
+                    writeLog("CORE INTERCEPT: MATRIX DEATH");
+                    triggerPlayerDeath();
+                    return; // Terminate checking immediately
+                }
+            }
+        }
+    }
+
+    // 2. Sparx-to-player collision checks (always active)
+    for (let s of sparxList) {
+        const dist = Math.hypot(s.renderX - player.renderX, s.renderY - player.renderY);
+        if (dist < 10) {
+            writeLog("SPARX COUPLING FAILURE");
+            triggerPlayerDeath();
+            return; // Terminate checking immediately
+        }
+    }
+
+    // 3. EMP Shockwaves updates and collisions
+    for (let i = empShockwaves.length - 1; i >= 0; i--) {
+        const sw = empShockwaves[i];
+        sw.radius += sw.speed;
+        
+        // Push Qix swarms back if they are inside the shockwave
+        for (let s of swarms) {
+            const dx = s.x - sw.x;
+            const dy = s.y - sw.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < sw.radius + 60) {
+                // Direction of push
+                const pushX = dx / (dist || 1);
+                const pushY = dy / (dist || 1);
+                s.vx = pushX * 2.8 * (1.1 + currentLevel * 0.15);
+                s.vy = pushY * 2.8 * (1.1 + currentLevel * 0.15);
+                
+                // Spawn a few sparks on push
+                if (Math.random() < 0.2) {
+                    particles.push({
+                        x: s.x, y: s.y,
+                        vx: (Math.random() - 0.5) * 3,
+                        vy: (Math.random() - 0.5) * 3,
+                        color: "#ffaa00",
+                        size: Math.random() * 2 + 1.5,
+                        alpha: 1,
+                        decay: 0.03
+                    });
+                }
+            }
+        }
+        
+        // Disintegrate Sparx if they hit the shockwave expander
+        for (let j = sparxList.length - 1; j >= 0; j--) {
+            const sp = sparxList[j];
+            const dist = Math.hypot(sp.renderX - sw.x, sp.renderY - sw.y);
+            if (dist <= sw.radius && dist >= sw.radius - 40) {
+                // Sparx got hit by the shockwave! Vaporize it!
+                spawnExplosion(sp.renderX, sp.renderY, "#ff5500", 15);
+                writeLog("SPARX VAPORIZED BY EMP");
+                sparxList.splice(j, 1);
+            }
+        }
+        
+        if (sw.radius >= sw.maxRadius) {
+            empShockwaves.splice(i, 1);
+        }
+    }
+}
+
+function triggerPlayerDeath() {
+    updateDrawHum(0, false); // Turn off hum immediately!
+    if (activeShield) {
+        inventory.shields = Math.max(0, inventory.shields - 1);
+        if (inventory.shields <= 0) {
+            activeShield = false;
+        }
+        playSynthSFX('shieldBreak');
+        writeLog("SHIELD ENERGY DEPLETED");
+        
+        // Flush active drawings, snap player back to safe zone start
+        eraseActiveDrawing();
+        player.gridX = player.lastSafeX;
+        player.gridY = player.lastSafeY;
+        player.renderX = player.gridX * CELL_SIZE + CELL_SIZE/2;
+        player.renderY = player.gridY * CELL_SIZE + CELL_SIZE/2;
+        player.isDrawing = false;
+        
+        // Extinguish trail fuse
+        fuseActive = false;
+        fuseIndex = 0;
+        stationaryFrames = 0;
+        document.getElementById('fuse-warn').style.display = 'none';
+        
+        updateHUD();
+        return;
+    }
+
+    lives--;
+    invulnTimer = 150; // 2.5 seconds respawn invulnerability (prevents successive deaths)
+    playSynthSFX('death');
+    triggerScreenShake(25);
+    spawnExplosion(player.renderX, player.renderY, "#ff003c", 40);
+    writeLog("GRID FAILURE: CELL LOST");
+
+    // Flush active drawing
+    eraseActiveDrawing();
+    
+    player.gridX = player.lastSafeX;
+    player.gridY = player.lastSafeY;
+    player.renderX = player.gridX * CELL_SIZE + CELL_SIZE/2;
+    player.renderY = player.gridY * CELL_SIZE + CELL_SIZE/2;
+    player.isDrawing = false;
+    
+    // Extinguish trail fuse
+    fuseActive = false;
+    fuseIndex = 0;
+    stationaryFrames = 0;
+    document.getElementById('fuse-warn').style.display = 'none';
+    
+    updateHUD();
+
+    if (lives <= 0) {
+        triggerGameOver();
+    }
+}
+
+function eraseActiveDrawing() {
+    for (let x = 0; x < GRID_WIDTH; x++) {
+        for (let y = 0; y < GRID_HEIGHT; y++) {
+            if (grid[x][y] === 2 || grid[x][y] === 3) {
+                grid[x][y] = 0;
+            }
+        }
+    }
+    player.trailPath = [];
+}
+
+// ----------------------------------------------------
+// UI AND RENDER ENGINES
+// ----------------------------------------------------
+function updateHUD() {
+    document.getElementById('score-val').innerText = formatScore(score);
+    document.getElementById('lives-val').innerHTML = formatLives(lives);
+    document.getElementById('level-indicator').innerText = "STAGE " + currentLevel;
+    
+    // Shield display
+    const shieldInd = document.getElementById('shield-indicator');
+    if (activeShield) {
+        shieldInd.innerText = "ACTIVE (" + inventory.shields + ")";
+        shieldInd.style.color = "#55ff55";
+        shieldInd.style.borderColor = "rgba(85,255,85,0.4)";
+    } else {
+        shieldInd.innerText = "OFFLINE";
+        shieldInd.style.color = "#8fa6d6";
+        shieldInd.style.borderColor = "rgba(255,255,255,0.05)";
+    }
+
+    // Freeze display
+    const freezeInd = document.getElementById('freeze-indicator');
+    if (freezeTimer > 0) {
+        freezeInd.innerText = `ACTIVE (${(freezeTimer/60).toFixed(1)}s)`;
+        freezeInd.style.color = "var(--cyan-glow)";
+        freezeInd.style.borderColor = "var(--cyan-glow)";
+    } else {
+        freezeInd.innerText = `READY (${inventory.freezes})`;
+        freezeInd.style.color = inventory.freezes > 0 ? "var(--cyan-glow)" : "#8fa6d6";
+        freezeInd.style.borderColor = inventory.freezes > 0 ? "rgba(0,255,255,0.4)" : "rgba(255,255,255,0.05)";
+    }
+
+    // Nitro display
+    const nitroInd = document.getElementById('nitro-indicator');
+    if (nitroTimer > 0) {
+        nitroInd.innerText = `ACTIVE (${(nitroTimer/60).toFixed(1)}s)`;
+        nitroInd.style.color = "#bd00ff";
+        nitroInd.style.borderColor = "#bd00ff";
+    } else {
+        nitroInd.innerText = `READY (${inventory.nitros})`;
+        nitroInd.style.color = inventory.nitros > 0 ? "#bd00ff" : "#8fa6d6";
+        nitroInd.style.borderColor = inventory.nitros > 0 ? "rgba(189,0,255,0.4)" : "rgba(255,255,255,0.05)";
+    }
+
+    // EMP display
+    const empInd = document.getElementById('emp-indicator');
+    empInd.innerText = `READY (${inventory.emps})`;
+    empInd.style.color = inventory.emps > 0 ? "#ffaa00" : "#8fa6d6";
+    empInd.style.borderColor = inventory.emps > 0 ? "rgba(255,170,0,0.4)" : "rgba(255,255,255,0.05)";
+
+    // Reactor Alarm display
+    const reactorInd = document.getElementById('reactor-indicator');
+    if (overchargeTriggered) {
+        reactorInd.innerText = "OVERCHARGED";
+        reactorInd.style.color = "#ff003c";
+        reactorInd.style.borderColor = "#ff003c";
+    } else {
+        const remaining = Math.max(0, Math.ceil((OVERCHARGE_LIMIT - levelTimer) / 60));
+        reactorInd.innerText = `NOMINAL (${remaining}s)`;
+        reactorInd.style.color = "#55ff55";
+        reactorInd.style.borderColor = "rgba(85,255,85,0.2)";
+    }
+
+    // SVG Circular claimed progress meter update
+    const percentCircle = document.getElementById('pct-circle');
+    const percentText = document.getElementById('pct-text');
+    
+    // Dasharray circumference: 2 * PI * r = 2 * 3.14159 * 40 = 251.2
+    const circ = 251.2;
+    const offset = circ - (Math.min(75, claimedPct) / 75) * circ;
+    percentCircle.style.strokeDashoffset = offset;
+    percentText.innerText = claimedPct + "%";
+}
+
+function drawRenderEngine() {
+    const time = Date.now();
+    ctx.fillStyle = '#020208';
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    if (overchargeTriggered) {
+        const alarmPulse = Math.sin(time * 0.005) * 0.15 + 0.15;
+        ctx.fillStyle = `rgba(255, 0, 30, ${alarmPulse})`;
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    }
+
+    // Apply high-impact displacement matrices
+    ctx.save();
+    applyScreenShake();
+
+    // 1. Draw glowing procedural background cyberpunk grid using offscreen ImageData (silky smooth)
+    const data = gridImageData.data;
+    for (let y = 0; y < GRID_HEIGHT; y++) {
+        for (let x = 0; x < GRID_WIDTH; x++) {
+            const val = grid[x][y];
+            const idx = (y * GRID_WIDTH + x) * 4;
+            
+            if (val === 1) {
+                // Claimed region: deep solid cyber-indigo fill (highly visible grid block)
+                data[idx]     = 28;   // R
+                data[idx + 1] = 14;   // G
+                data[idx + 2] = 55;   // B
+                data[idx + 3] = 255;  // A (Solid Fill)
+            } else if (val === 4) {
+                // Fast Draw Claimed: deep glowing cyber-teal/cyan fill
+                data[idx]     = 5;
+                data[idx + 1] = 35;
+                data[idx + 2] = 45;
+                data[idx + 3] = 255;
+            } else if (val === 5) {
+                // Slow Draw Claimed: deep glowing cyber-magenta/pink fill
+                data[idx]     = 45;
+                data[idx + 1] = 5;
+                data[idx + 2] = 30;
+                data[idx + 3] = 255;
+            } else if (val === 2) {
+                // Fast Drawing trail: cyan
+                data[idx]     = 0;
+                data[idx + 1] = 255;
+                data[idx + 2] = 255;
+                data[idx + 3] = 255;
+            } else if (val === 3) {
+                // Slow Drawing trail: pink
+                data[idx]     = 255;
+                data[idx + 1] = 0;
+                data[idx + 2] = 127;
+                data[idx + 3] = 255;
+            } else {
+                // Empty grid: very dark cyber blue background
+                data[idx]     = 2;
+                data[idx + 1] = 2;
+                data[idx + 2] = 8;
+                data[idx + 3] = 255;
+            }
+        }
+    }
+    offscreenCtx.putImageData(gridImageData, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(offscreenCanvas, 0, 0, WIDTH, HEIGHT);
+
+    // 2. Draw glowing ambient cyberpunk grid lines
+    ctx.strokeStyle = activeTheme.gridLine;
+    ctx.lineWidth = 1;
+    for (let x = 0; x < WIDTH; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, HEIGHT); ctx.stroke();
+    }
+    for (let y = 0; y < HEIGHT; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WIDTH, y); ctx.stroke();
+    }
+
+    // 3. Draw glowing neon outline borders around claimed shapes categorized by their draw speed type
+    const borderTypes = [
+        { val: 1, color: activeTheme.borderSecured }, // Default/Stage start borders: Purple
+        { val: 4, color: activeTheme.trailFast },      // Fast Draw Completed: Cyan
+        { val: 5, color: activeTheme.trailSlow }       // Slow Draw Completed: Pink
+    ];
+
+    borderTypes.forEach(bt => {
+        ctx.strokeStyle = bt.color;
+        ctx.lineWidth = 2.0;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = bt.color;
+        ctx.beginPath();
+        
+        for (let x = 0; x < GRID_WIDTH; x++) {
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                if (grid[x][y] === bt.val) {
+                    const cellX = x * CELL_SIZE;
+                    const cellY = y * CELL_SIZE;
+                    
+                    if (x === 0 || grid[x-1][y] === 0) {
+                        ctx.moveTo(cellX, cellY);
+                        ctx.lineTo(cellX, cellY + CELL_SIZE);
+                    }
+                    if (x === GRID_WIDTH - 1 || grid[x+1][y] === 0) {
+                        ctx.moveTo(cellX + CELL_SIZE, cellY);
+                        ctx.lineTo(cellX + CELL_SIZE, cellY + CELL_SIZE);
+                    }
+                    if (y === 0 || grid[x][y-1] === 0) {
+                        ctx.moveTo(cellX, cellY);
+                        ctx.lineTo(cellX + CELL_SIZE, cellY);
+                    }
+                    if (y === GRID_HEIGHT - 1 || grid[x][y+1] === 0) {
+                        ctx.moveTo(cellX, cellY + CELL_SIZE);
+                        ctx.lineTo(cellX + CELL_SIZE, cellY + CELL_SIZE);
+                    }
+                }
+            }
+        }
+        ctx.stroke();
+    });
+    ctx.shadowBlur = 0; // Reset shadows
+
+    // 3. Render powerup beacons
+    powerups.forEach(p => {
+        p.pulse += 0.08;
+        const radius = 6 + Math.sin(p.pulse) * 2;
+        let color = "#00ffff";
+        let letter = "F";
+        if (p.type === 'SHIELD') { color = "#00ff77"; letter = "S"; }
+        else if (p.type === 'FREEZE') { color = "var(--cyan-glow)"; letter = "F"; }
+        else if (p.type === 'NITRO') { color = "#bd00ff"; letter = "N"; }
+        else if (p.type === 'EMP') { color = "#ffaa00"; letter = "E"; }
+
+        ctx.fillStyle = color;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Type label
+        ctx.fillStyle = "#000";
+        ctx.font = "bold 8px monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(letter, p.x, p.y);
+    });
+
+    // 4. Render enemies (Qix Swarms and Sparx Crawlers)
+    swarms.forEach(s => s.draw());
+    sparxList.forEach(s => s.draw());
+
+    // 5. Render sparks particle layer
+    updateAndDrawParticles();
+
+    // 6. Draw Player core vessel and Shockwaves
+    // Draw expanding EMP shockwaves
+    empShockwaves.forEach(sw => {
+        const grad = ctx.createRadialGradient(sw.x, sw.y, Math.max(0, sw.radius - 15), sw.x, sw.y, sw.radius);
+        grad.addColorStop(0, 'rgba(255, 170, 0, 0.0)');
+        grad.addColorStop(0.5, 'rgba(255, 170, 0, 0.15)');
+        grad.addColorStop(1, 'rgba(255, 220, 0, 0.6)');
+        
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.strokeStyle = "rgba(255, 220, 0, 0.8)";
+        ctx.lineWidth = 3;
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = "#ffaa00";
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+    });
+
+    // Smooth interpolations towards logical grid targets
+    const targetX = player.gridX * CELL_SIZE + CELL_SIZE/2;
+    const targetY = player.gridY * CELL_SIZE + CELL_SIZE/2;
+    player.renderX += (targetX - player.renderX) * 0.35;
+    player.renderY += (targetY - player.renderY) * 0.35;
+
+    // Spawn Nitro Drive trailing sparks
+    if (nitroTimer > 0 && Math.random() < 0.4) {
+        particles.push({
+            x: player.renderX,
+            y: player.renderY,
+            vx: (Math.random() - 0.5) * 3,
+            vy: (Math.random() - 0.5) * 3,
+            color: "#bd00ff",
+            size: Math.random() * 3 + 1,
+            alpha: 1,
+            decay: 0.02
+        });
+    }
+
+    // Blink player vessel if invulnerable (alternating every 80ms)
+    let drawPlayerVessel = true;
+    if (invulnTimer > 0 && Math.floor(time / 80) % 2 === 0) {
+        drawPlayerVessel = false;
+    }
+
+    if (drawPlayerVessel) {
+        // Draw player vector body
+        const pColor = activeShield ? "#00ff77" : (nitroTimer > 0 ? "#bd00ff" : (player.isDrawing ? (player.drawMode === 3 ? activeTheme.trailSlow : activeTheme.trailFast) : "#ffffff"));
+        ctx.fillStyle = pColor;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = pColor;
+        
+        // Draw rotated diamond shape
+        ctx.beginPath();
+        ctx.moveTo(player.renderX, player.renderY - 7);
+        ctx.lineTo(player.renderX + 7, player.renderY);
+        ctx.lineTo(player.renderX, player.renderY + 7);
+        ctx.lineTo(player.renderX - 7, player.renderY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Glowing core ship shell
+        if (activeShield || nitroTimer > 0) {
+            ctx.strokeStyle = activeShield ? "#00ff77" : "#bd00ff";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(player.renderX, player.renderY, 12, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+    }
+
+    // 7. Render Trail Fuse spark warnings
+    if (fuseActive && player.isDrawing && player.trailPath.length > 0) {
+        const fuseCell = player.trailPath[Math.min(player.trailPath.length - 1, Math.floor(fuseIndex))];
+        ctx.fillStyle = "#ff003c";
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = "#ff003c";
+        ctx.beginPath();
+        ctx.arc(fuseCell.x * CELL_SIZE + CELL_SIZE/2, fuseCell.y * CELL_SIZE + CELL_SIZE/2, 5 + Math.sin(time*0.01)*2, 0, Math.PI*2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    }
+
+    // 8. Render HUD details overlay for Game Over / Game Won
+    if (gameOver) {
+        ctx.fillStyle = 'rgba(2, 2, 8, 0.9)';
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        
+        ctx.font = 'bold 36px var(--font-tech)';
+        ctx.fillStyle = '#ff0055';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = '#ff0055';
+        ctx.fillText("GRID OVERRIDE: SYSTEM FAIL", WIDTH / 2, HEIGHT / 2 - 20);
+        
+        ctx.font = '18px var(--font-tech)';
+        ctx.fillStyle = '#8fa6d6';
+        ctx.fillText("CRITICAL CORE FAILURE PREVENTING RECOGNITION", WIDTH / 2, HEIGHT / 2 + 30);
+        ctx.fillText("PRESS 'PAUSE' OR DISPATCH HOTKEY TO RETRY", WIDTH / 2, HEIGHT / 2 + 65);
+        ctx.shadowBlur = 0;
+    }
+
+    if (gameWon) {
+        ctx.fillStyle = 'rgba(2, 2, 8, 0.9)';
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+        const stageRemaining = Math.max(0, 2.5 - (Date.now() - winTime) / 1000);
+
+        ctx.font = 'bold 36px var(--font-tech)';
+        ctx.fillStyle = 'var(--cyan-glow)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = 'var(--cyan-glow)';
+        ctx.fillText("GRID SECURED: STAGE COMPLETE", WIDTH / 2, HEIGHT / 2 - 40);
+
+        ctx.font = '18px var(--font-tech)';
+        ctx.fillStyle = '#8fa6d6';
+        ctx.shadowBlur = 0;
+        ctx.fillText("UPGRADING VECTOR REGISTERS...", WIDTH / 2, HEIGHT / 2 + 10);
+
+        ctx.font = 'bold 26px var(--font-tech)';
+        ctx.fillStyle = stageRemaining < 1 ? '#ffaa00' : 'var(--cyan-glow)';
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.fillText(`NEXT STAGE IN ${stageRemaining.toFixed(1)}s`, WIDTH / 2, HEIGHT / 2 + 60);
+        ctx.shadowBlur = 0;
+    }
+
+    ctx.restore(); // Restore shake matrix offsets
+}
+
+// ----------------------------------------------------
+// STATE TRANSITIONS AND INITIALIZATION PLOTS
+// ----------------------------------------------------
+function resetGrid() {
+    grid = Array(GRID_WIDTH).fill().map(() => Array(GRID_HEIGHT).fill(0));
+    
+    // Set outer border thickness cells to 1
+    for (let x = 0; x < GRID_WIDTH; x++) {
+        for (let y = 0; y < GRID_HEIGHT; y++) {
+            if (x === 0 || x === GRID_WIDTH - 1 || y === 0 || y === GRID_HEIGHT - 1) {
+                grid[x][y] = 1;
+            }
+        }
+    }
+}
+
+function initializeLevel() {
+    resetGrid();
+    
+    // Configure player core location
+    player.gridX = 100;
+    player.gridY = 149;
+    player.renderX = 100 * CELL_SIZE + CELL_SIZE/2;
+    player.renderY = 149 * CELL_SIZE + CELL_SIZE/2;
+    player.isDrawing = false;
+    player.trailPath = [];
+    player.lastSafeX = 100;
+    player.lastSafeY = 149;
+    
+    // Clear trail fuse
+    fuseActive = false;
+    fuseIndex = 0;
+    stationaryFrames = 0;
+    document.getElementById('fuse-warn').style.display = 'none';
+    
+    // Spawn Qix Swarm at level-specific speeds and counts
+    swarms = [new QixSwarm(400, 200, activeTheme.trailFast)];
+    mutationTriggered = false;
+    
+    // Add additional Qix split swarms on later levels instantly
+    if (currentLevel >= 3) {
+        const s2 = new QixSwarm(400, 250, '#ff00aa');
+        s2.vx *= -1.1; // Erratically faster
+        swarms.push(s2);
+    }
+    
+    // Configure Sparx spawners scaling with stages (progressive difficulty)
+    sparxList.length = 0;
+    sparxList.push(new SparxUnit(0, 0, 'LEFT'));
+    sparxList.push(new SparxUnit(GRID_WIDTH - 1, 0, 'RIGHT'));
+    
+    if (currentLevel >= 2) {
+        sparxList.push(new SparxUnit(0, GRID_HEIGHT - 1, 'RIGHT'));
+    }
+    if (currentLevel >= 3) {
+        sparxList.push(new SparxUnit(GRID_WIDTH - 1, GRID_HEIGHT - 1, 'LEFT'));
+    }
+    if (currentLevel >= 4) {
+        sparxList.push(new SparxUnit(Math.floor(GRID_WIDTH / 2), 0, 'LEFT'));
+    }
+    if (currentLevel >= 5) {
+        sparxList.push(new SparxUnit(Math.floor(GRID_WIDTH / 2), GRID_HEIGHT - 1, 'RIGHT'));
+    }
+    
+    // Clean buffers and reset timers
+    powerups.length = 0;
+    particles.length = 0;
+    freezeTimer = 0;
+    nitroTimer = 0;
+    empShockwaves.length = 0;
+    levelTimer = 0;
+    overchargeTriggered = false;
+    invulnTimer = 120; // 2.0 seconds level start invulnerability
+    activeShield = (inventory.shields > 0);
+
+    claimedPct = 0.0;
+    gameWon = false;
+    
+    updateHUD();
+    writeLog(`STAGE ${currentLevel} LINKED`);
+}
+
+function triggerStageWin() {
+    gameWon = true;
+    winTime = Date.now();
+    updateDrawHum(0, false); // Silence hum immediately!
+    playSynthSFX('levelWin');
+    writeLog(`STAGE SECURED - CLEAR BONUS`);
+    
+    // Award excess claim percentage bonus: 10,000 points per 1% above target
+    if (claimedPct > 75) {
+        const excess = parseFloat((claimedPct - 75).toFixed(1));
+        const bonus = Math.floor(excess * 10000);
+        score += bonus;
+        writeLog(`EXCESS OVERLOAD BONUS: +${bonus.toLocaleString()}`);
+    }
+    
+    currentLevel++;
+    
+    // Trigger Level Intermission popup
+    setTimeout(() => {
+        initializeLevel();
+    }, 2500);
+}
+
+function triggerGameOver() {
+    gameOver = true;
+    updateDrawHum(0, false); // Silence hum immediately!
+    writeLog("SYSTEM COLLAPSE - SIMULATION SUSPENDED");
+    
+    // Check if score warrants leaderboard injection
+    const lowestTopScore = leaderboard.length >= 5 ? leaderboard[leaderboard.length - 1].score : 0;
+    if (score > lowestTopScore || leaderboard.length < 5) {
+        setTimeout(() => {
+            openHighScoreModal();
+        }, 1000);
+    }
+}
+
+// ----------------------------------------------------
+// CUSTOM LEAD INPUT MODAL AND VIRTUAL KEYBOARDS
+// ----------------------------------------------------
+let activeCharIndex = 0;
+const enteredInitials = ["A", "_", "_"];
+
+function openHighScoreModal() {
+    document.getElementById('modal-score-num').innerText = score.toLocaleString();
+    activeCharIndex = 0;
+    enteredInitials[0] = "A";
+    enteredInitials[1] = "_";
+    enteredInitials[2] = "_";
+    updateInitialsDisplay();
+    document.getElementById('high-score-modal').style.display = 'flex';
+}
+
+function focusChar(idx) {
+    activeCharIndex = idx;
+    updateInitialsDisplay();
+}
+
+function updateInitialsDisplay() {
+    for (let i = 0; i < 3; i++) {
+        const charBox = document.getElementById('char-' + i);
+        charBox.innerText = enteredInitials[i];
+        if (i === activeCharIndex) {
+            charBox.className = "initial-char active";
+        } else {
+            charBox.className = "initial-char";
+        }
+    }
+}
+
+function pressVirtualKey(key) {
+    if (key === 'BACKSPACE') {
+        enteredInitials[activeCharIndex] = "_";
+        activeCharIndex = Math.max(0, activeCharIndex - 1);
+    } else {
+        enteredInitials[activeCharIndex] = key;
+        activeCharIndex = Math.min(2, activeCharIndex + 1);
+    }
+    updateInitialsDisplay();
+}
+
+// Real keyboard bindings inside custom popup
+window.addEventListener('keydown', e => {
+    const modal = document.getElementById('high-score-modal');
+    if (modal.style.display === 'flex') {
+        const key = e.key.toUpperCase();
+        if (key.length === 1 && key >= 'A' && key <= 'Z') {
+            pressVirtualKey(key);
+            e.preventDefault();
+        } else if (e.key === 'Backspace') {
+            pressVirtualKey('BACKSPACE');
+            e.preventDefault();
+        } else if (e.key === 'Enter') {
+            submitInitials();
+            e.preventDefault();
+        }
+    }
+});
+
+function submitInitials() {
+    let signature = enteredInitials.join('').replace(/_/g, 'A');
+    if (!signature) signature = "PLY";
+    
+    leaderboard.push({ initials: signature, score: score });
+    leaderboard.sort((a, b) => b.score - a.score);
+    leaderboard = leaderboard.slice(0, 5);
+    
+    saveLeaderboard();
+    renderLeaderboardUI(signature);
+    
+    document.getElementById('high-score-modal').style.display = 'none';
+    writeLog(`DATASET LINKED: ${signature}`);
+    
+    // Reboot the matrix systems
+    restartSimulation();
+}
+
+// ----------------------------------------------------
+// GENERAL PROCESS CONTROL HANDLERS
+// ----------------------------------------------------
+function restartSimulation() {
+    lives = 3;
+    score = 0;
+    currentLevel = 1;
+    gameOver = false;
+    gameWon = false;
+    isPaused = false;
+    inventory.shields = 0;
+    inventory.freezes = 0;
+    inventory.nitros = 0;
+    inventory.emps = 0;
+    activeShield = false;
+    
+    initializeLevel();
+    writeLog("SYSTEM DEPLOYED: INITIAL MATRIX");
+}
+
+function togglePauseGame() {
+    if (!audioCtx) return;
+    if (gameOver || gameWon) {
+        // Safe trigger to reload system during Game Over
+        restartSimulation();
+        return;
+    }
+
+    isPaused = !isPaused;
+    const btn = document.getElementById('pause-btn');
+    if (isPaused) {
+        btn.querySelector('span').innerText = "RESUME SIMULATION";
+        writeLog("GRID STATE CAPTURED: PAUSED");
+        if (drawHumGain) drawHumGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    } else {
+        btn.querySelector('span').innerText = "PAUSE SIMULATION";
+        writeLog("GRID SIMULATION RESUMED");
+        lastBeatTime = audioCtx.currentTime;
+    }
+}
+
+// ----------------------------------------------------
+// CENTRAL GAME LOOP
+// ----------------------------------------------------
+function coreEngineLoop() {
+    if (!isPaused && !gameOver && !gameWon) {
+        // Decrement freeze timers
+        if (freezeTimer > 0) {
+            freezeTimer--;
+            if (freezeTimer === 0) {
+                writeLog("CHRONO LOCK FADED");
+                updateHUD();
+            }
+        }
+
+        // Decrement nitro timers
+        if (nitroTimer > 0) {
+            nitroTimer--;
+            if (nitroTimer === 0) {
+                writeLog("NITRO PROPULSION EXHAUSTED");
+                updateHUD();
+            }
+        }
+
+        // Increment stage timer and monitor overcharge
+        levelTimer++;
+        if (levelTimer >= OVERCHARGE_LIMIT && !overchargeTriggered) {
+            overchargeTriggered = true;
+            writeLog("GRID OVERCHARGE - ALARMS TRIGGERED");
+            playSynthSFX('alarm');
+            
+            // Spawn aggressive hyper-active Red Sparx crawlers
+            const r1 = new SparxUnit(0, 0, 'LEFT');
+            r1.isRed = true;
+            r1.moveCooldown = 1;
+            sparxList.push(r1);
+            
+            const r2 = new SparxUnit(GRID_WIDTH - 1, 0, 'RIGHT');
+            r2.isRed = true;
+            r2.moveCooldown = 1;
+            sparxList.push(r2);
+        }
+
+        // Periodic emergency alarm when overcharged (every 2.5 seconds at 60fps)
+        if (overchargeTriggered && levelTimer % 150 === 0) {
+            playSynthSFX('alarm');
+            triggerScreenShake(8);
+        }
+
+        // Keep HUD updated (every 10 frames) to reflect countdowns smoothly
+        if (levelTimer % 10 === 0) {
+            updateHUD();
+        }
+
+        // Decrement invulnerability frames
+        if (invulnTimer > 0) {
+            invulnTimer--;
+        }
+
+        // Run updates
+        handlePlayerEngine();
+        swarms.forEach(s => s.update());
+        sparxList.forEach(s => s.update());
+        processCollisions();
+    }
+
+    // Skip render while high-score modal is blocking the canvas
+    if (document.getElementById('high-score-modal').style.display !== 'flex') {
+        drawRenderEngine();
+    }
+
+    requestAnimationFrame(coreEngineLoop);
+}
+
+// Bootstrap systems
+resetGrid();
+updateHUD();
+requestAnimationFrame(coreEngineLoop);
+</script>
+</body>
+</html>
